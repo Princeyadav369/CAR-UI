@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.carui.app'
+    compileSdk 34
+    lint { abortOnError false; checkReleaseBuilds false }
+    defaultConfig {
+        applicationId "com.carui.app"
+        minSdk 24
+        targetSdk 28
+        versionCode 10
+        versionName "10.0"
+    }
+}
