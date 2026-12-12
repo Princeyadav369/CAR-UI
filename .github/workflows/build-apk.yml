@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,8 +31,6 @@ jobs:
           if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
             PROJECT_DIR=$(dirname "$(find . -maxdepth 4 \( -name "build.gradle" -o -name "build.gradle.kts" \) -print -quit)")
           fi
-          echo "Project directory found: $PROJECT_DIR"
-          ls -la "$PROJECT_DIR"
           cd "$PROJECT_DIR"
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
@@ -38,8 +39,10 @@ jobs:
             gradle assembleDebug
           fi
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Publish Direct APK
+        uses: softprops/action-gh-release@v2
         with:
-          name: CarUI-APK
-          path: "**/*.apk"
+          tag_name: v1.0.${{ github.run_number }}
+          name: CarUI App v1.0.${{ github.run_number }}
+          files: "**/*.apk"
+          make_latest: true
