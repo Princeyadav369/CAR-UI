@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.carui.app'
+    compileSdk 34
+    lint { abortOnError false; checkReleaseBuilds false }
+    // Release build (not debuggable) runs lighter; signed with the standard debug key
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    defaultConfig {
+        applicationId "com.carui.app"
+        minSdk 24
+        targetSdk 28
+        versionCode 15
+        versionName "15.0"
+    }
+}
