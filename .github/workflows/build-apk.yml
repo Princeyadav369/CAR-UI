@@ -17,26 +17,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          node-version: '20'
+          gradle-version: '8.7'
 
       - name: Build APK
         run: |
-          GRADLE_DIR=$(dirname "$(find . -name "gradlew" -print -quit)")
-          if [ -z "$GRADLE_DIR" ]; then
-            echo "gradlew file nahi mili!"
-            exit 1
+          PROJECT_DIR=$(dirname "$(find . -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -print -quit)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            PROJECT_DIR=$(dirname "$(find . -maxdepth 4 \( -name "build.gradle" -o -name "build.gradle.kts" \) -print -quit)")
           fi
-          echo "Building in: $GRADLE_DIR"
-          cd "$GRADLE_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          echo "Project directory found: $PROJECT_DIR"
+          ls -la "$PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CarUI-APK
           path: "**/*.apk"
-          
